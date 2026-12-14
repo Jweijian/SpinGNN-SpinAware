@@ -20,11 +20,21 @@ from ase_spin_tool import (
     build_fe_8phase_specs,
     compare_phase_surfaces,
     compute_quantum_spin_mean_field_delta_f,
+    compute_sommerfeld_electronic_free_energy,
     compute_state_point_anharmonic_free_energy,
+    decompose_phase_transition,
     evaluate_bz_quantum_harmonic_phonopy,
     load_phase_surfaces,
     minimize_free_energy_over_volume,
+    plot_jung_single_phase_decomposition,
+    plot_jung_thermodynamic_properties,
+    plot_phase_transition_attribution,
     set_atoms_magmoms,
+)
+from ase_spin_tool.free_energy_decomposition import (
+    GPA_TO_EV_A3,
+    _LinearEulerianEOSProjector,
+    _compute_ladder_thermodynamics,
 )
 from ase_spin_tool.spin_free_energy import (
     ASE_OMEGA_TO_THZ,
@@ -207,7 +217,7 @@ def test_config_custom_phase_spec_and_checkpoint_helpers(tmp_path: Path) -> None
     cfg_prod = AnharmonicFreeEnergyConfig.production()
     cfg_demo = AnharmonicFreeEnergyConfig.fast_demo(n_cold_sscha_iter=2)
     df_params = cfg_prod.to_parameter_table()
-    assert len(df_params) == 28
+    assert len(df_params) == 30
     assert cfg_demo.n_cold_sscha_iter == 2
 
     # Custom unitcell PhaseSpec (e.g. HCP Fe 2-atom cell scaled to target volume)
@@ -253,3 +263,81 @@ def test_config_custom_phase_spec_and_checkpoint_helpers(tmp_path: Path) -> None
             df_cmp, summary = compare_phase_surfaces(surfs, reference_phase="BCC-FM")
             assert len(df_cmp) == 142
             assert len(summary["phase_crossings_K"]["BCC-FM_vs_FCC-PM_constrained_K"]) >= 1
+
+
+def test_v11_jung_decomposition_closure_thermodynamics_and_attribution(tmp_path: Path) -> None:
+    """Verify linear EOS additive closure, analytical B_T/C_P/alpha_L/B_S thermodynamics, & transition attribution."""
+    import matplotlib
+    matplotlib.use("Agg")
+
+    # 1. Exact IEEE-754 additive closure of _LinearEulerianEOSProjector
+    vols = np.linspace(10.6, 12.6, 6)
+    proj = _LinearEulerianEOSProjector(vols, allow_double_well=False)
+    c1 = -8.25 + 0.09 * ((vols - 11.4) ** 2)
+    c2 = -0.18 - 0.015 * (vols - 11.4)
+    c3 = -0.04 + 0.003 * ((vols - 11.4) ** 3)
+    c_tot = c1 + c2 + c3
+    g_tot, v_eq, bt_gpa = proj.minimize_and_curvature(c_tot)
+    g_sum = float(proj.evaluate_at(c1, v_eq) + proj.evaluate_at(c2, v_eq) + proj.evaluate_at(c3, v_eq))
+    assert abs(g_tot - g_sum) < 1e-13
+
+    # 2. Analytical quadratic EOS + Gruneisen thermal pressure check on B_T, C_P, C_V, alpha_L, B_S:
+    #    F(V, T) = 0.5 * K * (V - V0)^2 - gamma_th * T * (V - V0) - 1.5 * k_B * T^2 / T0
+    #    -> V_eq(T) = V0 + (gamma_th / K) * T
+    #    -> B_T(T) = V_eq(T) * K / GPa
+    #    -> G(T) = -0.5 * (gamma_th^2 / K) * T^2 - 1.5 * k_B * T^2 / T0
+    #    -> C_V(T) = -T * (d^2F/dT^2)_V / k_B = 3.0 * T / T0
+    #    -> C_P(T) = -T * (d^2G/dT^2) / k_B = 3.0 * T / T0 + T * gamma_th^2 / (K * k_B)
+    v0 = 11.50
+    K_stiff = 1.05  # eV / A^6 -> B_T(11.5) ~ 11.5 * 1.05 / 0.0062415 ~ 193.5 GPa
+    gamma_th = 4.5e-4  # eV / (A^3 * K)
+    T0 = 400.0
+    t_fine = np.arange(5.0, 1205.0, 5.0)
+    t_out = np.array([200.0, 600.0, 1000.0])
+    dv = vols[None, :] - v0
+    F_analytic = (
+        0.5 * K_stiff * (dv ** 2)
+        - gamma_th * t_fine[:, None] * dv
+        - 1.5 * KB_EV_PER_K * (t_fine[:, None] ** 2) / T0
+    )
+    th = _compute_ladder_thermodynamics(vols, t_fine, F_analytic, t_out, allow_double_well=False)
+    # Check at T = 600 K (index 1)
+    T_chk = 600.0
+    veq_exact = v0 + (gamma_th / K_stiff) * T_chk
+    bt_exact = veq_exact * K_stiff / GPA_TO_EV_A3
+    alpha_v_exact = (gamma_th / K_stiff) / veq_exact
+    cv_exact = 3.0 * T_chk / T0
+    cp_exact = cv_exact + T_chk * (gamma_th ** 2) / (K_stiff * KB_EV_PER_K)
+    bs_exact = bt_exact * (cp_exact / cv_exact)
+
+    assert abs(th["V_eq_A3_atom"][1] - veq_exact) < 5e-3
+    assert abs(th["B_T_GPa"][1] - bt_exact) / bt_exact < 0.03
+    assert abs(th["alpha_linear_1e5_K"][1] - (alpha_v_exact / 3.0) * 1e5) / ((alpha_v_exact / 3.0) * 1e5) < 0.03
+    assert abs(th["Cp_kB_atom"][1] - cp_exact) / cp_exact < 0.02
+    assert abs(th["Cv_kB_atom"][1] - cv_exact) / cv_exact < 0.02
+    assert abs(th["B_S_GPa"][1] - bs_exact) / bs_exact < 0.03
+
+    # 3. Sommerfeld electronic free energy check: F_el = -(pi^2 / 6) * N(E_F) * (k_B T)^2
+    f_el = compute_sommerfeld_electronic_free_energy([11.4], [1000.0], dos_ef_per_eV_atom=1.8, v_ref_A3=11.4)
+    expected_el = -(math.pi ** 2 / 6.0) * 1.8 * ((KB_EV_PER_K * 1000.0) ** 2)
+    assert abs(float(f_el[0, 0]) - expected_el) < 1e-12
+
+    # 4. End-to-end check on upgraded V1.1 8-phase checkpoints if present
+    ckpt_dir = Path(__file__).resolve().parents[1] / "results_8phase_free_energy" / "checkpoints"
+    if ckpt_dir.is_dir():
+        surfs = load_phase_surfaces(ckpt_dir, phases=["BCC-FM", "FCC-PM"])
+        if len(surfs) == 2 and surfs["BCC-FM"].has_decomposition and surfs["FCC-PM"].has_decomposition:
+            tr = decompose_phase_transition(surfs["BCC-FM"], surfs["FCC-PM"])
+            assert tr.has_transition
+            assert 950.0 < tr.eval_temperature_K < 1250.0
+            assert abs(tr.at_eval_meV_atom["closure_residual_meV_atom"]) < 1e-7
+            assert tr.thermal_driver_shares_pct["thermal_magnetic"] > 40.0
+            assert tr.thermal_driver_shares_pct["quasiharmonic_phonon"] + tr.thermal_driver_shares_pct["explicit_anharmonic"] > 20.0
+
+            p1 = tmp_path / "jung_fig5.png"
+            p2 = tmp_path / "jung_fig6.png"
+            p3 = tmp_path / "attr.png"
+            plot_jung_single_phase_decomposition(surfs["BCC-FM"], out_path=p1, close_fig=True)
+            plot_jung_thermodynamic_properties(surfs["BCC-FM"], out_path=p2, close_fig=True)
+            plot_phase_transition_attribution(tr, out_path=p3, close_fig=True)
+            assert p1.is_file() and p2.is_file() and p3.is_file()

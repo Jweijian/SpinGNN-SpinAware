@@ -148,6 +148,10 @@ class AnharmonicFreeEnergyConfig:
     micro_batch: int = 4
     rng_seed: int = 20261213
 
+    # 6. Optional Sommerfeld electronic excitation hook (0.0 = pure SpinGNN potential self-consistency)
+    electronic_dos_per_eV_atom: float = 0.0
+    electronic_gruneisen: float = 1.33
+
     @classmethod
     def production(cls, **overrides: Any) -> "AnharmonicFreeEnergyConfig":
         """Return converged production configuration (~0.5-1.5 meV/atom SE)."""
@@ -201,6 +205,8 @@ class AnharmonicFreeEnergyConfig:
             ("r_skin", "BZ & GPU", "A", "GPU 批量评估器相对截断半径 r_max 的近邻表缓冲皮肤厚度"),
             ("micro_batch", "BZ & GPU", "supercells", "单次 GPU 前向/自动微分微批处理的超胞数量"),
             ("rng_seed", "BZ & GPU", "seed", "确定性随机数种子 (保证热采样与随机自旋系综严格可复现)"),
+            ("electronic_dos_per_eV_atom", "Electronic (Optional)", "states/(eV*at)", "可选费米面电子态密度 N(E_F) (默认 0.0 保持纯机器学习势自洽)"),
+            ("electronic_gruneisen", "Electronic (Optional)", "-", "Sommerfeld 电子自由能随体积幂律缩放的电子 Gruneisen 指数"),
         ]
         vals = asdict(self)
         rows = [
@@ -235,6 +241,7 @@ class PhaseSpec:
     m_bounds: Tuple[float, float] = (0.42, 3.60)
     description: str = ""
     element: str = "Fe"
+    electronic_dos_per_eV_atom: Optional[float] = None
     custom_unitcell: Optional[Atoms] = field(default=None, repr=False)
     custom_directions: Optional[Any] = field(default=None, repr=False)
 
@@ -472,6 +479,23 @@ def compute_quantum_spin_mean_field_delta_f(
     e_term = de_ex * (1.0 - bs * bs)  # (G,)
     s_term = x_grid * bs - ln_z       # <= 0, equals -ln(2S+1) at x=0
 
+    def eval_lnz_bs_dbs(x_val: float) -> Tuple[float, float, float]:
+        if x_val <= 1e-12:
+            return ln_g, 0.0, (a_hi * a_hi - a_lo * a_lo) / 3.0
+        uh = a_hi * x_val
+        ul = a_lo * x_val
+        lsh = (uh - math.log(2.0) + math.log1p(-math.exp(-2.0 * uh))) if uh > 20.0 else math.log(math.sinh(uh))
+        lsl = (ul - math.log(2.0) + math.log1p(-math.exp(-2.0 * ul))) if ul > 20.0 else math.log(math.sinh(ul))
+        ch = 1.0 / math.tanh(min(uh, 300.0))
+        cl = 1.0 / math.tanh(min(ul, 300.0))
+        bs_v = a_hi * ch - a_lo * cl
+        # d(coth u)/du = 1 - coth^2 u = -1 / sinh^2 u
+        csch2_h = 0.0 if uh > 150.0 else (1.0 / (math.sinh(uh) ** 2))
+        csch2_l = 0.0 if ul > 150.0 else (1.0 / (math.sinh(ul) ** 2))
+        dbs_v = -(a_hi * a_hi) * csch2_h + (a_lo * a_lo) * csch2_l
+        return lsh - lsl, bs_v, dbs_v
+
+    kbt_curie = (2.0 / 3.0) * de_ex * (a_hi * a_hi - a_lo * a_lo)
     df_out = np.zeros_like(t_arr)
     m_out = np.ones_like(t_arr)
     for idx, temp in enumerate(t_arr):
@@ -480,10 +504,25 @@ def compute_quantum_spin_mean_field_delta_f(
             m_out[idx] = 1.0
             continue
         kbt = KB_EV_PER_K * float(temp)
+        if kbt >= kbt_curie - 1e-15:
+            df_out[idx] = de_ex - kbt * ln_g
+            m_out[idx] = 0.0
+            continue
         f_vals = e_term + kbt * s_term
         best_i = int(np.argmin(f_vals))
-        df_out[idx] = float(f_vals[best_i])
-        m_out[idx] = float(bs[best_i])
+        x_cur = max(float(x_grid[best_i]), 1e-4)
+        # Polish root of self-consistent Brillouin equation: x - (2 * de_ex / kbt) * B_S(x) = 0 to 1e-15
+        alpha = 2.0 * de_ex / kbt
+        for _ in range(7):
+            _, b_v, db_v = eval_lnz_bs_dbs(x_cur)
+            g_x = x_cur - alpha * b_v
+            dg_x = 1.0 - alpha * db_v
+            if abs(g_x) < 1e-14 or abs(dg_x) < 1e-14:
+                break
+            x_cur = max(1e-10, x_cur - g_x / dg_x)
+        lnz_f, bs_f, _ = eval_lnz_bs_dbs(x_cur)
+        df_out[idx] = float(de_ex * (1.0 - bs_f * bs_f) + kbt * (x_cur * bs_f - lnz_f))
+        m_out[idx] = float(bs_f)
     return df_out, m_out
 
 
@@ -1585,6 +1624,35 @@ class PhaseFreeEnergySurface:
     S_constrained_kB_atom: List[float]
     mean_se_upsampled_meV_atom: float
     elapsed_seconds: float
+    # V1.1 Jung-et-al. excitation-ladder decomposition & derived thermodynamic properties
+    E0K_struct_nm_vs_V_eV_atom: List[float] = field(default_factory=list)
+    E0K_mag_vs_V_eV_atom: List[float] = field(default_factory=list)
+    E0K_total_vs_V_eV_atom: List[float] = field(default_factory=list)
+    F_qh_grid_eV_atom: List[List[float]] = field(default_factory=list)
+    F_ah_sscha_grid_eV_atom: List[List[float]] = field(default_factory=list)
+    F_ah_upsample_grid_eV_atom: List[List[float]] = field(default_factory=list)
+    F_el_grid_eV_atom: List[List[float]] = field(default_factory=list)
+    F_mag_th_grid_eV_atom: List[List[float]] = field(default_factory=list)
+    G_0K_eV_atom: float = 0.0
+    G_0K_struct_nm_eV_atom: float = 0.0
+    G_ladder_0K_qh_eV_atom: List[float] = field(default_factory=list)
+    G_ladder_0K_qh_ah_eV_atom: List[float] = field(default_factory=list)
+    G_ladder_0K_qh_ah_el_eV_atom: List[float] = field(default_factory=list)
+    G_ladder_total_eV_atom: List[float] = field(default_factory=list)
+    G_comp_E0K_struct_nm_eV_atom: List[float] = field(default_factory=list)
+    G_comp_E0K_mag_eV_atom: List[float] = field(default_factory=list)
+    G_comp_F_qh_eV_atom: List[float] = field(default_factory=list)
+    G_comp_F_ah_sscha_eV_atom: List[float] = field(default_factory=list)
+    G_comp_F_ah_upsample_eV_atom: List[float] = field(default_factory=list)
+    G_comp_F_ah_total_eV_atom: List[float] = field(default_factory=list)
+    G_comp_F_el_eV_atom: List[float] = field(default_factory=list)
+    G_comp_F_mag_th_eV_atom: List[float] = field(default_factory=list)
+    thermodynamics_by_ladder: Dict[str, Dict[str, List[float]]] = field(default_factory=dict)
+
+    @property
+    def has_decomposition(self) -> bool:
+        """Whether `V1.1` excitation decomposition & thermodynamic properties are populated."""
+        return len(self.G_comp_F_qh_eV_atom) == len(self.dense_temperatures_K) and len(self.dense_temperatures_K) > 0
 
     def to_jsonable(self) -> Dict[str, Any]:
         """Serialize surface to a plain JSON-compatible dictionary."""
@@ -1614,7 +1682,7 @@ class PhaseFreeEnergySurface:
         """Interpolate zero-pressure thermodynamic properties at arbitrary temperature `T` (K)."""
         t_arr = np.asarray(self.dense_temperatures_K, dtype=np.float64)
         tk = float(temperature_K)
-        return {
+        out = {
             "temperature_K": tk,
             "G_constrained_upsampled_eV_atom": float(np.interp(tk, t_arr, self.G_constrained_upsampled_eV_atom)),
             "G_constrained_sscha_eV_atom": float(np.interp(tk, t_arr, self.G_constrained_sscha_eV_atom)),
@@ -1624,6 +1692,50 @@ class PhaseFreeEnergySurface:
             "M_eq_muB": float(np.interp(tk, t_arr, self.M_eq_constrained_muB)),
             "S_total_kB_atom": float(np.interp(tk, t_arr, self.S_constrained_kB_atom)),
         }
+        if self.has_decomposition:
+            out["E0K_struct_nm_eV_atom"] = float(np.interp(tk, t_arr, self.G_comp_E0K_struct_nm_eV_atom))
+            out["E0K_mag_eV_atom"] = float(np.interp(tk, t_arr, self.G_comp_E0K_mag_eV_atom))
+            out["F_qh_eV_atom"] = float(np.interp(tk, t_arr, self.G_comp_F_qh_eV_atom))
+            out["F_ah_eV_atom"] = float(np.interp(tk, t_arr, self.G_comp_F_ah_total_eV_atom))
+            out["F_mag_th_eV_atom"] = float(np.interp(tk, t_arr, self.G_comp_F_mag_th_eV_atom))
+            if "0K+qh+ah+el+mag" in self.thermodynamics_by_ladder:
+                tl = self.thermodynamics_by_ladder["0K+qh+ah+el+mag"]
+                out["Cp_kB_atom"] = float(np.interp(tk, t_arr, tl["Cp_kB_atom"]))
+                out["alpha_linear_1e5_K"] = float(np.interp(tk, t_arr, tl["alpha_linear_1e5_K"]))
+                out["B_S_GPa"] = float(np.interp(tk, t_arr, tl["B_S_GPa"]))
+        return out
+
+    def to_decomposition_dataframe(self) -> pd.DataFrame:
+        """Return a DataFrame of all `V1.1` decomposed free-energy components and thermodynamic properties vs `T`."""
+        if not self.has_decomposition:
+            raise ValueError(
+                f"Surface {self.phase_name!r} does not contain V1.1 decomposition fields yet; "
+                "call `upgrade_surface_with_decomposition` first."
+            )
+        temps = np.asarray(self.dense_temperatures_K, dtype=np.float64)
+        tl = self.thermodynamics_by_ladder["0K+qh+ah+el+mag"]
+        return pd.DataFrame({
+            "phase": self.phase_name,
+            "temperature_K": temps,
+            "E0K_struct_nm_eV_atom": np.asarray(self.G_comp_E0K_struct_nm_eV_atom, dtype=np.float64),
+            "E0K_mag_eV_atom": np.asarray(self.G_comp_E0K_mag_eV_atom, dtype=np.float64),
+            "F_qh_eV_atom": np.asarray(self.G_comp_F_qh_eV_atom, dtype=np.float64),
+            "F_ah_sscha_eV_atom": np.asarray(self.G_comp_F_ah_sscha_eV_atom, dtype=np.float64),
+            "F_ah_upsample_eV_atom": np.asarray(self.G_comp_F_ah_upsample_eV_atom, dtype=np.float64),
+            "F_ah_total_eV_atom": np.asarray(self.G_comp_F_ah_total_eV_atom, dtype=np.float64),
+            "F_el_eV_atom": np.asarray(self.G_comp_F_el_eV_atom, dtype=np.float64),
+            "F_mag_th_eV_atom": np.asarray(self.G_comp_F_mag_th_eV_atom, dtype=np.float64),
+            "G_ladder_0K_qh_eV_atom": np.asarray(self.G_ladder_0K_qh_eV_atom, dtype=np.float64),
+            "G_ladder_0K_qh_ah_eV_atom": np.asarray(self.G_ladder_0K_qh_ah_eV_atom, dtype=np.float64),
+            "G_ladder_total_eV_atom": np.asarray(self.G_ladder_total_eV_atom, dtype=np.float64),
+            "V_eq_A3_atom": np.asarray(tl["V_eq_A3_atom"], dtype=np.float64),
+            "S_kB_atom": np.asarray(tl["S_kB_atom"], dtype=np.float64),
+            "Cp_kB_atom": np.asarray(tl["Cp_kB_atom"], dtype=np.float64),
+            "Cv_kB_atom": np.asarray(tl["Cv_kB_atom"], dtype=np.float64),
+            "alpha_linear_1e5_K": np.asarray(tl["alpha_linear_1e5_K"], dtype=np.float64),
+            "B_T_GPa": np.asarray(tl["B_T_GPa"], dtype=np.float64),
+            "B_S_GPa": np.asarray(tl["B_S_GPa"], dtype=np.float64),
+        })
 
     def to_dense_dataframe(
         self,
@@ -1745,12 +1857,22 @@ def compute_phase_free_energy_surface(
     F_tot_mag_mat = np.zeros((n_td, n_v), dtype=np.float64)
     M_mat = np.zeros((n_td, n_v), dtype=np.float64)
     se_list: List[float] = []
+    ref_fc2_by_vol: List[np.ndarray] = []
+    e0k_nm_by_vol: List[float] = []
 
     for v_idx, vol in enumerate(vols):
         uc, sc, _, symfc_nums = spec.build_unitcell_and_supercell(vol)
         ev = BatchedAllegroSkinEvaluator(
             predictor, sc, r_skin=eff_cfg.r_skin, micro_batch=eff_cfg.micro_batch
         )
+        # Evaluate pure structural non-magnetic (M=0) static energy at this volume (1 forward pass, < 2 ms)
+        e_nm_0, _, _, _ = ev.evaluate_batch(
+            np.zeros((1, len(sc), 3), dtype=np.float64),
+            np.zeros((len(sc), 3), dtype=np.float64),
+            np.zeros(len(sc), dtype=np.float64),
+            need_forces=False,
+        )
+        e0k_nm_by_vol.append(float(e_nm_0[0]) / len(sc))
         sym_atoms = SymfcAtoms(
             numbers=symfc_nums,
             cell=sc.cell.array,
@@ -1791,6 +1913,7 @@ def compute_phase_free_energy_surface(
                     f"f_min={res_pt.raw_min_freq_THz:+.2f}->{res_pt.eff_min_freq_THz:.2f} THz, M*={res_pt.mean_moment_muB:.2f} muB)"
                 )
 
+        ref_fc2_by_vol.append(vol_results[0].fc2_psd.copy())
         # Reconstruct dense-T curves at fixed volume `vol` with exact Bose-Einstein kinematics:
         # At each anchor T_a, we have converged `fc2_psd(T_a)` and anharmonic terms.
         # For intermediate T in `t_dense`, interpolate `f_ref_spin(T)`, `f0_bz_qm(T)` (evaluated directly
@@ -1898,7 +2021,7 @@ def compute_phase_free_energy_surface(
     S_kb = -dG_dT / KB_EV_PER_K
 
     elapsed = round(time.perf_counter() - t_start, 2)
-    return PhaseFreeEnergySurface(
+    surf = PhaseFreeEnergySurface(
         phase_name=spec.name,
         crystal=spec.crystal,
         magnetic_class=spec.magnetic_class,
@@ -1917,6 +2040,19 @@ def compute_phase_free_energy_surface(
         S_constrained_kB_atom=S_kb.tolist(),
         mean_se_upsampled_meV_atom=float(np.mean(se_list)) if se_list else 0.0,
         elapsed_seconds=elapsed,
+    )
+    from .free_energy_decomposition import populate_surface_decomposition
+
+    return populate_surface_decomposition(
+        surf,
+        spec,
+        ref_fc2_by_vol,
+        e0k_nm_by_vol,
+        electronic_dos_per_eV_atom=eff_cfg.electronic_dos_per_eV_atom,
+        electronic_gruneisen=eff_cfg.electronic_gruneisen,
+        magnon_correlation_factor=eff_cfg.magnon_correlation_factor,
+        bz_mesh=eff_cfg.bz_mesh,
+        allow_double_well=eff_cfg.allow_double_well,
     )
 
 

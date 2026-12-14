@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ase-spin-tool"
-version = "1.0.0"
-description = "ASE magnetic-moment predictor, spin-coupled phonon solver, and non-QHA SSCHA/TDEP + Direct Upsampling anharmonic free-energy engine for SpinGNN V1-SpinAware"
+version = "1.1.0"
+description = "ASE magnetic-moment predictor, spin-coupled phonon solver, and non-QHA SSCHA/TDEP + Direct Upsampling anharmonic free-energy decomposition engine for SpinGNN V1-SpinAware"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = {text = "MIT"}

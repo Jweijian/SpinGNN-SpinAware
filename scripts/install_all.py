@@ -53,7 +53,7 @@ LOCAL_PACKAGES = [
     ("nequip (0.5.6+spin)", REPO_ROOT / "source" / "src" / "core"),
     ("mir-allegro (0.2.0+spin)", REPO_ROOT / "source" / "src" / "models"),
     ("spingnn2 (2.0.0)", REPO_ROOT / "source"),
-    ("ase-spin-tool (1.0.0)", REPO_ROOT),
+    ("ase-spin-tool (1.1.0)", REPO_ROOT),
 ]
 
 

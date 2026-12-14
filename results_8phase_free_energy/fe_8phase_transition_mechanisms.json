@@ -1,0 +1,131 @@
+{
+  "BCC-FM_to_FCC-PM": {
+    "phase_a": "BCC-FM",
+    "phase_b": "FCC-PM",
+    "has_transition": true,
+    "transition_temperatures_K": [
+      1107.0770455659688
+    ],
+    "eval_temperature_K": 1107.0770455659688,
+    "ladder_crossings_K": {
+      "0K+qh_only_K": [],
+      "0K+qh+ah_no_thermal_mag_K": [],
+      "0K+mag_only_no_phonons_K": [],
+      "total_0K+qh+ah+el+mag_K": [
+        1107.0770455659688
+      ]
+    },
+    "at_eval_meV_atom": {
+      "temperature_K": 1107.08,
+      "dE0K_struct_nm_meV_atom": -305.849,
+      "dE0K_mag_meV_atom": 457.305,
+      "dE0K_total_meV_atom": 151.456,
+      "dF_qh_meV_atom": -66.256,
+      "dF_ah_sscha_meV_atom": 10.237,
+      "dF_ah_upsample_meV_atom": -0.035,
+      "dF_ah_total_meV_atom": 10.202,
+      "dF_vib_total_meV_atom": -56.054,
+      "dF_el_meV_atom": 0.0,
+      "dF_mag_th_meV_atom": -95.402,
+      "dG_total_meV_atom": 0.0,
+      "closure_residual_meV_atom": -0.0
+    },
+    "thermal_driver_shares_pct": {
+      "thermal_magnetic": 59.01,
+      "quasiharmonic_phonon": 40.99,
+      "explicit_anharmonic": 0.0,
+      "electronic": 0.0
+    },
+    "low_T_stabilizer": "0K 静态磁有序能钉扎 BCC-FM (纯结构项其实偏向 FCC-PM -305.8 meV，但 0K 磁能偏向 BCC-FM -457.3 meV)",
+    "dominant_thermal_driver": "thermal_magnetic",
+    "mechanism_classification": "cooperative_spin_lattice_driven",
+    "summary_cn": "[自旋-晶格强耦合双引擎协同驱动型相变] BCC-FM -> FCC-PM 相变温度 T_c = 1107.1 K：0K 静态磁有序能钉扎 BCC-FM (纯结构项其实偏向 FCC-PM -305.8 meV，但 0K 磁能偏向 BCC-FM -457.3 meV)；升温至 T_c 时，为克服 +151.5 meV/atom 的 0K 静态势垒，热磁自由能贡献 -95.4 meV (59.0%)，准谐声子贡献 -66.3 meV (41.0%)，显式非谐贡献 +10.2 meV (0.0%)。（反事实检验：若去掉热磁项仅保留准谐+非谐声子，在 1800 K 前无法发生相变；若去掉声子振动仅保留磁性项，在 1800 K 前亦无法单独完成相变。）"
+  },
+  "BCC-FM_to_BCC-PM": {
+    "phase_a": "BCC-FM",
+    "phase_b": "BCC-PM",
+    "has_transition": true,
+    "transition_temperatures_K": [
+      1592.5940717919166
+    ],
+    "eval_temperature_K": 1592.5940717919166,
+    "ladder_crossings_K": {
+      "0K+qh_only_K": [],
+      "0K+qh+ah_no_thermal_mag_K": [],
+      "0K+mag_only_no_phonons_K": [],
+      "total_0K+qh+ah+el+mag_K": [
+        1592.5940717919166
+      ]
+    },
+    "at_eval_meV_atom": {
+      "temperature_K": 1592.59,
+      "dE0K_struct_nm_meV_atom": 9.312,
+      "dE0K_mag_meV_atom": 234.963,
+      "dE0K_total_meV_atom": 244.275,
+      "dF_qh_meV_atom": -99.8,
+      "dF_ah_sscha_meV_atom": 7.59,
+      "dF_ah_upsample_meV_atom": 3.939,
+      "dF_ah_total_meV_atom": 11.53,
+      "dF_vib_total_meV_atom": -88.27,
+      "dF_el_meV_atom": 0.0,
+      "dF_mag_th_meV_atom": -156.005,
+      "dG_total_meV_atom": -0.0,
+      "closure_residual_meV_atom": 0.0
+    },
+    "thermal_driver_shares_pct": {
+      "thermal_magnetic": 60.99,
+      "quasiharmonic_phonon": 39.01,
+      "explicit_anharmonic": 0.0,
+      "electronic": 0.0
+    },
+    "low_T_stabilizer": "0K 结构能与静态磁能共同稳定 BCC-FM (Delta E0K = +244.3 meV)",
+    "dominant_thermal_driver": "thermal_magnetic",
+    "mechanism_classification": "cooperative_spin_lattice_driven",
+    "summary_cn": "[自旋-晶格强耦合双引擎协同驱动型相变] BCC-FM -> BCC-PM 相变温度 T_c = 1592.6 K：0K 结构能与静态磁能共同稳定 BCC-FM (Delta E0K = +244.3 meV)；升温至 T_c 时，为克服 +244.3 meV/atom 的 0K 静态势垒，热磁自由能贡献 -156.0 meV (61.0%)，准谐声子贡献 -99.8 meV (39.0%)，显式非谐贡献 +11.5 meV (0.0%)。（反事实检验：若去掉热磁项仅保留准谐+非谐声子，在 1800 K 前无法发生相变；若去掉声子振动仅保留磁性项，在 1800 K 前亦无法单独完成相变。）"
+  },
+  "FCC-AFM_to_FCC-PM": {
+    "phase_a": "FCC-AFM",
+    "phase_b": "FCC-PM",
+    "has_transition": true,
+    "transition_temperatures_K": [
+      240.66013716088386
+    ],
+    "eval_temperature_K": 240.66013716088386,
+    "ladder_crossings_K": {
+      "0K+qh_only_K": [],
+      "0K+qh+ah_no_thermal_mag_K": [],
+      "0K+mag_only_no_phonons_K": [
+        268.6575374362576,
+        1563.412588061942
+      ],
+      "total_0K+qh+ah+el+mag_K": [
+        240.66013716088386
+      ]
+    },
+    "at_eval_meV_atom": {
+      "temperature_K": 240.66,
+      "dE0K_struct_nm_meV_atom": -27.389,
+      "dE0K_mag_meV_atom": 45.921,
+      "dE0K_total_meV_atom": 18.533,
+      "dF_qh_meV_atom": -1.945,
+      "dF_ah_sscha_meV_atom": 0.12,
+      "dF_ah_upsample_meV_atom": 0.053,
+      "dF_ah_total_meV_atom": 0.173,
+      "dF_vib_total_meV_atom": -1.772,
+      "dF_el_meV_atom": 0.0,
+      "dF_mag_th_meV_atom": -16.76,
+      "dG_total_meV_atom": -0.0,
+      "closure_residual_meV_atom": -0.0
+    },
+    "thermal_driver_shares_pct": {
+      "thermal_magnetic": 89.6,
+      "quasiharmonic_phonon": 10.4,
+      "explicit_anharmonic": 0.0,
+      "electronic": 0.0
+    },
+    "low_T_stabilizer": "0K 静态磁有序能钉扎 FCC-AFM (纯结构项其实偏向 FCC-PM -27.4 meV，但 0K 磁能偏向 FCC-AFM -45.9 meV)",
+    "dominant_thermal_driver": "thermal_magnetic",
+    "mechanism_classification": "magnetically_dominated",
+    "summary_cn": "[热磁自由能绝对主导型相变] FCC-AFM -> FCC-PM 相变温度 T_c = 240.7 K：0K 静态磁有序能钉扎 FCC-AFM (纯结构项其实偏向 FCC-PM -27.4 meV，但 0K 磁能偏向 FCC-AFM -45.9 meV)；升温至 T_c 时，为克服 +18.5 meV/atom 的 0K 静态势垒，热磁自由能贡献 -16.8 meV (89.6%)，准谐声子贡献 -1.9 meV (10.4%)，显式非谐贡献 +0.2 meV (0.0%)。（反事实检验：若去掉热磁项仅保留准谐+非谐声子，在 1800 K 前无法发生相变；若去掉声子项仅靠磁熵，相变点将漂移至 269 K。）"
+  }
+}

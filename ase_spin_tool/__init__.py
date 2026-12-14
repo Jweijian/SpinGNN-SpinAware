@@ -1,5 +1,19 @@
 """ASE magnetic-moment input, spin-coupled phonon, and anharmonic free-energy toolkit for V1-SpinAware."""
 
+__version__ = "1.1.0"
+
+from .free_energy_decomposition import (
+    LADDER_KEYS,
+    PhaseTransitionDecomposition,
+    compute_sommerfeld_electronic_free_energy,
+    decompose_phase_transition,
+    plot_jung_single_phase_decomposition,
+    plot_jung_thermodynamic_properties,
+    plot_phase_transition_attribution,
+    populate_surface_decomposition,
+    reparametrize_existing_surface,
+    upgrade_surface_with_decomposition,
+)
 from .predictor import (
     PredictionResult,
     SpinAwarePredictor,
@@ -40,12 +54,15 @@ from .spin_phonon import (
 )
 
 __all__ = [
+    "__version__",
     "AnharmonicFreeEnergyConfig",
     "BatchedAllegroSkinEvaluator",
     "CANONICAL_8PHASE_ORDER",
+    "LADDER_KEYS",
     "PHASE_PLOT_STYLES",
     "PhaseFreeEnergySurface",
     "PhaseSpec",
+    "PhaseTransitionDecomposition",
     "PredictionResult",
     "SpinAwarePredictor",
     "SpinPhononResult",
@@ -57,8 +74,10 @@ __all__ = [
     "compute_phase_free_energy_surface",
     "compute_quantum_spin_mean_field_delta_f",
     "compute_schur_longitudinal_blocks",
+    "compute_sommerfeld_electronic_free_energy",
     "compute_spin_phonons",
     "compute_state_point_anharmonic_free_energy",
+    "decompose_phase_transition",
     "deploy_spin_aware_model",
     "ensure_spin_aware_source",
     "evaluate_bz_quantum_harmonic_phonopy",
@@ -66,10 +85,16 @@ __all__ = [
     "load_phase_surfaces",
     "load_spin_aware_calculator",
     "minimize_free_energy_over_volume",
+    "plot_jung_single_phase_decomposition",
+    "plot_jung_thermodynamic_properties",
     "plot_phase_free_energy_comparison",
+    "plot_phase_transition_attribution",
     "plot_single_phase_surface",
+    "populate_surface_decomposition",
     "prepare_magmoms",
     "relax_supercell_full_magnetic_config",
     "relax_supercell_spin_lengths",
+    "reparametrize_existing_surface",
     "set_atoms_magmoms",
+    "upgrade_surface_with_decomposition",
 ]

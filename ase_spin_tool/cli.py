@@ -30,12 +30,22 @@ import sys
 import numpy as np
 import pandas as pd
 
+from .free_energy_decomposition import (
+    decompose_phase_transition,
+    plot_jung_single_phase_decomposition,
+    plot_jung_thermodynamic_properties,
+    plot_phase_transition_attribution,
+)
 from .predictor import (
     DEFAULT_CONFIG_PATH,
     SpinAwarePredictor,
     deploy_spin_aware_model,
 )
-from .spin_free_energy import build_fe_8phase_specs, compute_phase_free_energy_surface
+from .spin_free_energy import (
+    PhaseFreeEnergySurface,
+    build_fe_8phase_specs,
+    compute_phase_free_energy_surface,
+)
 from .spin_phonon import compute_spin_phonons
 
 
@@ -403,6 +413,47 @@ def _cmd_free_energy(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_decompose(args: argparse.Namespace) -> int:
+    import matplotlib
+    matplotlib.use("Agg")
+
+    ckpt_dir = Path(args.checkpoint_dir).expanduser().resolve()
+    fa = ckpt_dir / f"{args.phase_a}.json"
+    fb = ckpt_dir / f"{args.phase_b}.json"
+    if not fa.is_file():
+        raise FileNotFoundError(f"Checkpoint for --phase-a not found: {fa}")
+    if not fb.is_file():
+        raise FileNotFoundError(f"Checkpoint for --phase-b not found: {fb}")
+
+    surf_a = PhaseFreeEnergySurface.load_json(fa)
+    surf_b = PhaseFreeEnergySurface.load_json(fb)
+    tr = decompose_phase_transition(
+        surf_a,
+        surf_b,
+        include_ordered_magnon=not bool(args.no_ordered_magnon),
+        fallback_eval_temperature_K=float(args.eval_temp),
+    )
+    print(tr.summary_cn)
+    print(json.dumps(tr.at_eval_meV_atom, indent=2))
+    print("Thermal driver shares (%):", json.dumps(tr.thermal_driver_shares_pct, indent=2))
+
+    if args.out_plot is not None:
+        plot_phase_transition_attribution(tr, out_path=args.out_plot, close_fig=True)
+        print(f"Saved transition attribution plot: {Path(args.out_plot).resolve()}")
+    if args.out_single_plot is not None:
+        plot_jung_single_phase_decomposition(surf_a, out_path=args.out_single_plot, close_fig=True)
+        print(f"Saved single-phase Jung decomposition plot: {Path(args.out_single_plot).resolve()}")
+    if args.out_thermo_plot is not None:
+        plot_jung_thermodynamic_properties(surf_a, out_path=args.out_thermo_plot, close_fig=True)
+        print(f"Saved thermodynamic properties plot: {Path(args.out_thermo_plot).resolve()}")
+    if args.out_json is not None:
+        out_p = Path(args.out_json).expanduser().resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(tr.to_summary_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Saved decomposition JSON: {out_p}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="predict_spin_ase.py",
@@ -518,6 +569,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_fe.add_argument("--upsample-pairs", type=int, default=12)
     p_fe.add_argument("--out-json", type=Path, default=None, help="Optional JSON path for full (T, V) surface")
     p_fe.set_defaults(func=_cmd_free_energy)
+
+    # --- decompose ---
+    p_dec = sub.add_parser(
+        "decompose",
+        help="Decompose free energy into structural, quasiharmonic, anharmonic, and magnetic contributions",
+    )
+    p_dec.add_argument("--phase-a", type=str, default="BCC-FM", help="Low-temperature / reference phase name")
+    p_dec.add_argument("--phase-b", type=str, default="FCC-PM", help="High-temperature / competing phase name")
+    p_dec.add_argument(
+        "--checkpoint-dir",
+        type=Path,
+        default=Path("results_8phase_free_energy/checkpoints"),
+        help="Directory containing saved <PHASE>.json surfaces",
+    )
+    p_dec.add_argument("--eval-temp", type=float, default=1000.0, help="Fallback evaluation T (K) when no crossing exists")
+    p_dec.add_argument("--no-ordered-magnon", action="store_true", help="Exclude ordered QMF transverse magnon term")
+    p_dec.add_argument("--out-plot", type=Path, default=None, help="Optional PNG path for transition attribution figure")
+    p_dec.add_argument("--out-single-plot", type=Path, default=None, help="Optional PNG path for phase-a Jung Fig. 5 plot")
+    p_dec.add_argument("--out-thermo-plot", type=Path, default=None, help="Optional PNG path for phase-a Jung Fig. 6 plot")
+    p_dec.add_argument("--out-json", type=Path, default=None, help="Optional JSON summary output path")
+    p_dec.set_defaults(func=_cmd_decompose)
 
     return parser
 

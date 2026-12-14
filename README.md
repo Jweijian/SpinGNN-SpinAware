@@ -154,12 +154,47 @@ plot_single_phase_surface(surface, out_path="bcc_fm_eos_and_gt.png")
 
 ---
 
+### E. V1.1 Excitation Decomposition (`qh` / `ah` / `mag`), $C_P / \alpha_L / B_S$, & Phase-Transition Attribution
+
+Following Jung *et al.*, *npj Comput. Mater.* **9**, 3 (2023) and extending to explicit spin-lattice coupling, every `PhaseFreeEnergySurface` automatically decomposes $F(V, T)$ without double counting into **pure structural non-magnetic energy** $E_{0\mathrm{K}}^{\mathrm{struct,NM}}(V)$, **$0\text{ K}$ static magnetic energy** $E_{0\mathrm{K}}^{\mathrm{mag}}(V)$, **effective quasiharmonic phonons** $F^{\mathrm{qh}}(V, T)$, **explicit anharmonicity** $F^{\mathrm{ah}}(V, T)$, and **thermal magnetic excitations** $F^{\mathrm{mag,th}}(V, T)$:
+
+```python
+from ase_spin_tool import (
+    decompose_phase_transition,
+    load_phase_surfaces,
+    plot_jung_single_phase_decomposition,
+    plot_jung_thermodynamic_properties,
+    plot_phase_transition_attribution,
+)
+
+surfaces = load_phase_surfaces("results_8phase_free_energy/checkpoints")
+
+# 1. Jung et al. Fig. 5 & Fig. 6 plots (G(T) ladders, F_ah(V,T), C_P(T), alpha_L(T), B_S(T))
+plot_jung_single_phase_decomposition(surfaces["FCC-PM"], iso_temperature_K=1350.0, out_path="fcc_pm_jung_fig5.png")
+plot_jung_thermodynamic_properties(surfaces["BCC-FM"], out_path="bcc_fm_jung_fig6.png")
+
+# 2. Quantitative phase-transition mechanism attribution (magnetic vs structural/phonon driven)
+tr_a3 = decompose_phase_transition(surfaces["BCC-FM"], surfaces["FCC-PM"])
+print(tr_a3.summary_cn)
+print("Driving-force shares (%):", tr_a3.thermal_driver_shares_pct)
+plot_phase_transition_attribution(tr_a3, out_path="a3_transition_attribution.png")
+```
+
+Or directly from the CLI:
+```bash
+spingnn-ase decompose --phase-a BCC-FM --phase-b FCC-PM --out-plot a3_attribution.png --out-json a3_attribution.json
+```
+
+![Phase-Transition Mechanism Attribution](results_8phase_free_energy/fe_phase_transition_mechanism_attribution.png)
+
+---
+
 ## 3. Interactive Jupyter Notebook Tutorials
 
 Two pre-executed, self-contained Jupyter Notebooks (configured for the `Python (SpinGNN_V1)` / `spingnn_v1` kernel, using 100% portable relative paths) are provided at the repository root:
 
 1. **[`SpinAware_ASE_Tutorial.ipynb`](SpinAware_ASE_Tutorial.ipynb)** — Model loading, collinear/noncollinear 3D magnetic moment input, longitudinal field $-\partial E/\partial M_i$, $E(M)$ amplitude scans, and spin-coupled phonon dispersions.
-2. **[`SpinLattice_FreeEnergy_Tutorial.ipynb`](SpinLattice_FreeEnergy_Tutorial.ipynb)** — Complete 28-parameter reference table (`AnharmonicFreeEnergyConfig`), built-in 8-phase & custom `PhaseSpec` crystal/magnetic constructors, single `(T, V)` free-energy decomposition, live `(T, V) -> G(T, P=0)` anharmonic surface calculation, and 8-phase transition analysis (`BCC-FM`, `BCC-AFM`, `BCC-NM`, `BCC-PM`, `FCC-FM`, `FCC-AFM`, `FCC-NM`, `FCC-PM`).
+2. **[`SpinLattice_FreeEnergy_Tutorial.ipynb`](SpinLattice_FreeEnergy_Tutorial.ipynb)** — Complete 30-parameter reference table (`AnharmonicFreeEnergyConfig`), built-in 8-phase & custom `PhaseSpec` crystal/magnetic constructors, single `(T, V)` free-energy decomposition, live `(T, V) -> G(T, P=0)` anharmonic surface calculation, 8-phase transition analysis, and **V1.1 Jung-style `qh`/`ah`/`mag` excitation ladders, $C_P/\alpha_L/B_S$ thermodynamics, & phase-transition mechanism attribution**.
 
 ---
 
@@ -200,10 +235,11 @@ Two pre-executed, self-contained Jupyter Notebooks (configured for the `Python (
 │   ├── src/spingnn2/                          # `spingnn2` symmetry, export, & runtime modules
 │   └── third_party/T-e3nn/                    # Bundled `e3nn` (0.5.0+spin)
 │
-├── ase_spin_tool/                             # [Part 2] ASE Spin-Lattice & Free-Energy Toolkit
+├── ase_spin_tool/                             # [Part 2] ASE Spin-Lattice & Free-Energy Toolkit (V1.1)
 │   ├── predictor.py                           # SpinAwarePredictor & TorchScript deployment
 │   ├── spin_phonon.py                         # Spin-coupled phonon methods (Adiabatic-M, Schur-M, DLM, ...)
 │   ├── spin_free_energy.py                    # Variational SSCHA/TDEP + Direct Free-Energy Upsampling
+│   ├── free_energy_decomposition.py           # V1.1 Jung-style qh/ah/mag ladders, Cp/alpha/Bs, & transition attribution
 │   ├── cli.py                                 # `spingnn-ase` CLI implementation
 │   └── test_*.py                              # Automated pytest verification suite
 │
