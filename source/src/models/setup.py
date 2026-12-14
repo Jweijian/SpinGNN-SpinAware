@@ -1,0 +1,24 @@
+from setuptools import setup, find_packages
+from pathlib import Path
+
+# see https://packaging.python.org/guides/single-sourcing-package-version/
+version_dict = {}
+with open(Path(__file__).parents[0] / "allegro/_version.py") as fp:
+    exec(fp.read(), version_dict)
+version = version_dict["__version__"]
+del version_dict
+
+setup(
+    name="mir-allegro",
+    version=version,
+    author="Albert Musaelian, Simon Batzner",
+    description="Allegro is an open-source code for building highly scalable and accurate equivariant deep learning interatomic potentials.",
+    python_requires=">=3.9,<3.13",
+    packages=find_packages(include=["allegro", "allegro.*"]),
+    install_requires=[
+        "nequip>=0.5.6,<0.6",
+        "opt_einsum_fx>=0.1.4",
+        "packaging",
+    ],
+    zip_safe=True,
+)

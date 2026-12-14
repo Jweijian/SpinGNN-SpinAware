@@ -1,0 +1,101 @@
+{
+  "ground_state_search": {
+    "FM_collinear": {
+      "a0_A": 2.8294554063422095,
+      "V0_A3_per_atom": 11.32605236469208,
+      "M_opt_muB": 2.235113607396725,
+      "E_eV_per_atom": -8.244731903076172,
+      "P_GPa": -0.02896767956926428
+    },
+    "Random3D_16atom_relaxed": {
+      "final_alignment_norm_0to1": 0.9876345550751237,
+      "M_opt_mean_muB": 2.2506430751777953,
+      "E_eV_per_atom": -8.246427536010742,
+      "dir_iters": 120,
+      "max_residual_torque_eV": 9.503803582991523e-05
+    },
+    "B2_AFM": {
+      "a_opt_A": 2.7967962868911447,
+      "M_opt_muB": 1.4401155111257886,
+      "E_eV_per_atom": -7.809408664703369,
+      "dE_above_FM_meV_per_atom": 435.32323837280273
+    },
+    "NonMagnetic_M0": {
+      "a_opt_A": 2.665803283147477,
+      "M_opt_muB": 0.0,
+      "E_eV_per_atom": -7.881214618682861,
+      "dE_above_FM_meV_per_atom": 363.51728439331055
+    }
+  },
+  "ensemble_optimal_mag_diagnostics": {
+    "workflow": "per_structure_optimal_magnetic_config_symfc",
+    "n_snapshots": 16,
+    "atom_displacement_A": 0.018,
+    "optimize_directions": true,
+    "perturb_initial_spin_deg": 0.0,
+    "reference_unitcell_info": {
+      "dir_iters": 0,
+      "m_evals": 1,
+      "max_torque_eV": 0.0,
+      "max_dE_dM_eV_per_muB": 2.4586915969848633e-07
+    },
+    "total_direction_iters": 0,
+    "total_m_newton_evals": 79,
+    "max_residual_dE_dM_eV_per_muB": 9.275972843170166e-07,
+    "max_residual_spin_torque_eV": 0.0,
+    "max_final_canting_angle_from_ref_deg": 0.0,
+    "sampled_optimal_M_stats_muB": {
+      "mean": 2.2328096927539782,
+      "std": 0.02815674247905718,
+      "min": 2.147238099488983,
+      "max": 2.332876092861096
+    }
+  },
+  "microscopic_M_vs_1NN_bond": {
+    "r1_equilibrium_A": 2.4503802607675746,
+    "dM_dr1_muB_per_A": 6.950730255637859,
+    "pearson_r": 0.960499592966028,
+    "total_sampled_atomic_sites": 2048
+  },
+  "high_symmetry_frequencies_THz": {
+    "H_point_optimal_mag": [
+      9.398904796323087,
+      9.398904796323087,
+      9.398904796323093
+    ],
+    "H_point_exp_INS_300K": [
+      8.56,
+      8.56,
+      8.56
+    ],
+    "P_point_optimal_mag": [
+      7.163055733160674,
+      7.163055733160676,
+      7.16305573316068
+    ],
+    "P_point_exp_INS_300K": [
+      6.88,
+      6.88,
+      6.88
+    ],
+    "N_point_T1_T2_L_optimal_mag": [
+      5.33065137708798,
+      6.547604559308899,
+      9.560740423130735
+    ],
+    "N_point_T1_T2_L_fixed_mag": [
+      5.329739401040958,
+      6.5585568525067925,
+      9.567403859576336
+    ],
+    "N_point_T1_T2_L_exp_INS_300K": [
+      4.35,
+      6.4,
+      9.25
+    ]
+  },
+  "max_diff_16sample_symfc_vs_single_adiabatic_THz": 0.027341010757485407,
+  "max_error_of_using_one_fixed_mag_THz": 1.271315405796166,
+  "room_temp_300K_Cv_J_molK": 22.620763535311863,
+  "elapsed_seconds": 87.55
+}

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "node_scalar_field": "spin_length",
+  "node_feature_value": "spin_length in muB, direct linear value with no square or rescaling",
+  "present_in_node_attrs_and_node_features": true,
+  "present_in_energy_model_required_inputs": true,
+  "not_a_prediction_head": true,
+  "spin_length_prediction_head": false,
+  "spin_length_loss": false,
+  "checkpoint_training": "existing 5-train / 2-validation smoke checkpoint, 1 epoch",
+  "new_training_performed": false,
+  "deployed_artifact": "/home/hufulin/1-hfl-work/Fe_8892_SpinGNN2_spin_length_node_20261209/results/smoke_spin_length_direct.pth",
+  "only_spin_length_differs_in_FCC_pair": true,
+  "FCC_energy_changes_when_only_spin_length_changes": true,
+  "smoke_checkpoint_low_minus_high_meV_atom": -64.17036056518555
+}

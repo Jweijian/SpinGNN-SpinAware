@@ -1,0 +1,161 @@
+run_name: Fe_8892_spin_length_node
+batch_size: 1
+lhb: true
+lbiquadratic: true
+lnosoc_layer: true
+ldelta_learning: false
+lpredict_spin_length: false
+node_spin_length_mlp_latent_dimensions:
+- 128
+- 128
+- 128
+- 64
+lauto_loss: false
+edge_biquad_coeff_mlp_latent_dimensions:
+- 128
+- 128
+- 64
+edge_biquad_coeff_mlp_nonlinearity: silu
+edge_biquad_coeff_mlp_initialization: uniform
+ledge_cutoff: false
+l_max: 2
+env_embed_multiplicity: 16
+two_body_latent_mlp_latent_dimensions:
+- 64
+- 128
+- 256
+- 256
+latent_mlp_latent_dimensions:
+- 256
+- 256
+- 256
+PolynomialCutoff_p: 48
+allegro_onlyr_num_layers: 2
+allegro_nosoc_num_layers: 2
+edge_onlyr_eng_mlp_latent_dimensions:
+- 128
+- 128
+- 128
+- 64
+edge_hb_coeff_mlp_latent_dimensions:
+- 128
+- 128
+- 128
+- 64
+edge_eng_nosoc_mlp_latent_dimensions:
+- 128
+ene_coeff_trainable: false
+edge_onlyr_eng_coeff: 1.0
+edge_hb_eng_coeff: 0.05
+edge_eng_nosoc_coeff: 0.05
+loss_coeffs:
+  stress: 1.0
+  forces: 1.0
+  total_energy:
+  - 10.0
+  - PerAtomMSELoss
+r_max: 7.0
+allow_tf32: false
+root: ./results
+wandb_project: fe
+n_train: 7114
+n_val: 889
+dataset_file_name: ./data/trainval_mag.extxyz
+chemical_symbol_to_type:
+  Fe: 0
+learning_rate: 0.002
+lr_scheduler_name: ReduceLROnPlateau
+lr_scheduler_patience: 10
+lr_scheduler_factor: 0.5
+early_stopping_lower_bounds:
+  LR: 1.0e-06
+early_stopping_patiences:
+  validation_loss: 30
+metrics_key: validation_loss
+parity: o3_full
+train_spin_ladder: false
+learning_rate_fine_tune: 0.0005
+lr_scheduler_ladder_name: ReduceLROnPlateau
+lr_scheduler_ladder_patience: 4
+lr_scheduler_ladder_factor: 0.2
+early_stopping_ladder_lower_bounds:
+  LR: 1.0e-05
+early_stopping_ladder_patiences:
+  validation_loss_awl: 10
+append: false
+dataloader_num_workers: 0
+seed: 20261104
+dataset_seed: 20261104
+default_dtype: float32
+model_builders:
+- allegro.model.Allegro_nosoc
+- PerSpeciesRescale
+- ParaStressForceSpinOutput
+- RescaleEnergyEtc
+avg_num_neighbors: auto
+BesselBasis_num_basis: 8
+BesselBasis_trainable: false
+embed_initial_edge: true
+two_body_latent_mlp_nonlinearity: silu
+two_body_latent_mlp_initialization: uniform
+latent_mlp_nonlinearity: silu
+latent_mlp_initialization: uniform
+latent_resnet: true
+env_embed_mlp_latent_dimensions: []
+env_embed_mlp_nonlinearity: null
+env_embed_mlp_initialization: uniform
+edge_onlyr_eng_mlp_nonlinearity: silu
+edge_onlyr_eng_mlp_initialization: uniform
+edge_hb_coeff_mlp_nonlinearity: silu
+edge_hb_coeff_mlp_initialization: uniform
+edge_eng_nosoc_mlp_nonlinearity: null
+edge_eng_nosoc_initialization: uniform
+dataset: ase
+ase_args:
+  format: extxyz
+wandb: false
+verbose: info
+max_epochs: 10000
+train_val_split: sequential
+shuffle: true
+use_ema: true
+ema_decay: 0.99
+ema_use_num_updates: true
+optimizer_name: Adam
+optimizer_amsgrad: true
+early_stopping_upper_bounds:
+  cumulative_wall: 6048000.0
+early_stopping_ladder_upper_bounds:
+  cumulative_wall: 6048000.0
+metrics_components:
+- - forces
+  - mae
+- - forces
+  - rmse
+- - stress
+  - mae
+- - stress
+  - rmse
+- - total_energy
+  - mae
+  - PerAtom: true
+- - total_energy
+  - rmse
+  - PerAtom: true
+device: cuda
+float32_matmul_precision: highest
+spingnn_compile:
+  enabled: false
+e3nn_optimization_defaults:
+  jit_script_fx: false
+train_autocast:
+  enabled: false
+optimizer_kwargs:
+  amsgrad: true
+  betas:
+  - 0.9
+  - 0.999
+  eps: 1.0e-08
+  weight_decay: 0.0
+dataset_root: ./cache
+spin_length_as_node: true

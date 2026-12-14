@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Test, Jupyter, and editor caches
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+
+# Training datasets, runtime caches, & Slurm logs
+data/
+cache/
+test_cache/
+logs/
+wandb/
+
+# OS metadata
+.DS_Store
+Thumbs.db

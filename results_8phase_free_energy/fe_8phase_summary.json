@@ -1,0 +1,475 @@
+{
+  "method": "Spin-Lattice Coupled Variational SSCHA/TDEP + Direct Upsampling",
+  "packages_adapted": [
+    "hiPhive 1.5",
+    "symfc 1.8.0",
+    "phonopy 4.8.1",
+    "ASE 3.29.0",
+    "SpinGNN2 V1-SpinAware"
+  ],
+  "reference_phase": "BCC-FM",
+  "phases_completed": [
+    "BCC-FM",
+    "BCC-AFM",
+    "BCC-NM",
+    "BCC-PM",
+    "FCC-FM",
+    "FCC-AFM",
+    "FCC-NM",
+    "FCC-PM"
+  ],
+  "phase_crossings_K": {
+    "BCC-FM_vs_FCC-PM_constrained_K": [
+      1081.7931677146098
+    ],
+    "BCC-FM_vs_FCC-PM_with_magnon_K": [
+      1101.9048362092856
+    ],
+    "FCC-PM_vs_BCC-PM_delta_transition_K": [],
+    "BCC-FM_vs_BCC-PM_constrained_K": [
+      1463.9850650009698
+    ]
+  },
+  "phase_benchmarks": {
+    "BCC-FM": {
+      "mean_se_meV_atom": 0.537,
+      "elapsed_seconds": 1013.74,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -8.20826,
+          "G_with_magnon_eV_atom": -8.20826,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 11.399,
+          "M_eq_muB": 2.219
+        },
+        "300": {
+          "G_constrained_eV_atom": -8.23389,
+          "G_with_magnon_eV_atom": -8.23389,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 11.437,
+          "M_eq_muB": 2.216
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.34207,
+          "G_with_magnon_eV_atom": -8.34212,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 11.575,
+          "M_eq_muB": 2.215
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.49087,
+          "G_with_magnon_eV_atom": -8.49167,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 11.702,
+          "M_eq_muB": 2.22
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.66602,
+          "G_with_magnon_eV_atom": -8.66975,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 11.858,
+          "M_eq_muB": 2.229
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.86241,
+          "G_with_magnon_eV_atom": -8.87279,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 12.072,
+          "M_eq_muB": 2.256
+        },
+        "1800": {
+          "G_constrained_eV_atom": -9.07624,
+          "G_with_magnon_eV_atom": -9.0973,
+          "dG_vs_BCC_FM_constrained_meV": 0.0,
+          "V_eq_A3_atom": 12.128,
+          "M_eq_muB": 2.241
+        }
+      }
+    },
+    "BCC-AFM": {
+      "mean_se_meV_atom": 6.24,
+      "elapsed_seconds": 232.83,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -7.85611,
+          "G_with_magnon_eV_atom": -7.85611,
+          "dG_vs_BCC_FM_constrained_meV": 352.15,
+          "V_eq_A3_atom": 10.45,
+          "M_eq_muB": 0.973
+        },
+        "300": {
+          "G_constrained_eV_atom": -7.88166,
+          "G_with_magnon_eV_atom": -7.88166,
+          "dG_vs_BCC_FM_constrained_meV": 352.23,
+          "V_eq_A3_atom": 11.144,
+          "M_eq_muB": 1.289
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.02739,
+          "G_with_magnon_eV_atom": -8.02739,
+          "dG_vs_BCC_FM_constrained_meV": 314.68,
+          "V_eq_A3_atom": 11.3,
+          "M_eq_muB": 1.36
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.20553,
+          "G_with_magnon_eV_atom": -8.20553,
+          "dG_vs_BCC_FM_constrained_meV": 285.34,
+          "V_eq_A3_atom": 11.365,
+          "M_eq_muB": 1.378
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.39281,
+          "G_with_magnon_eV_atom": -8.39281,
+          "dG_vs_BCC_FM_constrained_meV": 273.21,
+          "V_eq_A3_atom": 11.449,
+          "M_eq_muB": 1.387
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.60949,
+          "G_with_magnon_eV_atom": -8.60949,
+          "dG_vs_BCC_FM_constrained_meV": 252.92,
+          "V_eq_A3_atom": 11.666,
+          "M_eq_muB": 1.436
+        },
+        "1800": {
+          "G_constrained_eV_atom": -8.83161,
+          "G_with_magnon_eV_atom": -8.83161,
+          "dG_vs_BCC_FM_constrained_meV": 244.63,
+          "V_eq_A3_atom": 11.805,
+          "M_eq_muB": 1.475
+        }
+      }
+    },
+    "BCC-NM": {
+      "mean_se_meV_atom": 3.177,
+      "elapsed_seconds": 101.85,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -7.86029,
+          "G_with_magnon_eV_atom": -7.86029,
+          "dG_vs_BCC_FM_constrained_meV": 347.97,
+          "V_eq_A3_atom": 9.807,
+          "M_eq_muB": 0.0
+        },
+        "300": {
+          "G_constrained_eV_atom": -7.88261,
+          "G_with_magnon_eV_atom": -7.88261,
+          "dG_vs_BCC_FM_constrained_meV": 351.28,
+          "V_eq_A3_atom": 9.814,
+          "M_eq_muB": 0.0
+        },
+        "600": {
+          "G_constrained_eV_atom": -7.98798,
+          "G_with_magnon_eV_atom": -7.98798,
+          "dG_vs_BCC_FM_constrained_meV": 354.09,
+          "V_eq_A3_atom": 9.991,
+          "M_eq_muB": 0.0
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.15077,
+          "G_with_magnon_eV_atom": -8.15077,
+          "dG_vs_BCC_FM_constrained_meV": 340.1,
+          "V_eq_A3_atom": 10.545,
+          "M_eq_muB": 0.0
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.32998,
+          "G_with_magnon_eV_atom": -8.32998,
+          "dG_vs_BCC_FM_constrained_meV": 336.04,
+          "V_eq_A3_atom": 10.801,
+          "M_eq_muB": 0.0
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.54358,
+          "G_with_magnon_eV_atom": -8.54358,
+          "dG_vs_BCC_FM_constrained_meV": 318.83,
+          "V_eq_A3_atom": 11.5,
+          "M_eq_muB": 0.0
+        },
+        "1800": {
+          "G_constrained_eV_atom": -8.77987,
+          "G_with_magnon_eV_atom": -8.77987,
+          "dG_vs_BCC_FM_constrained_meV": 296.37,
+          "V_eq_A3_atom": 11.5,
+          "M_eq_muB": 0.0
+        }
+      }
+    },
+    "BCC-PM": {
+      "mean_se_meV_atom": 1.815,
+      "elapsed_seconds": 437.06,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -8.02474,
+          "G_with_magnon_eV_atom": -8.02474,
+          "dG_vs_BCC_FM_constrained_meV": 183.52,
+          "V_eq_A3_atom": 11.252,
+          "M_eq_muB": 1.868
+        },
+        "300": {
+          "G_constrained_eV_atom": -8.07689,
+          "G_with_magnon_eV_atom": -8.07689,
+          "dG_vs_BCC_FM_constrained_meV": 157.0,
+          "V_eq_A3_atom": 11.321,
+          "M_eq_muB": 1.916
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.22524,
+          "G_with_magnon_eV_atom": -8.22524,
+          "dG_vs_BCC_FM_constrained_meV": 116.83,
+          "V_eq_A3_atom": 11.522,
+          "M_eq_muB": 1.978
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.41207,
+          "G_with_magnon_eV_atom": -8.41207,
+          "dG_vs_BCC_FM_constrained_meV": 78.8,
+          "V_eq_A3_atom": 11.825,
+          "M_eq_muB": 2.053
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.62869,
+          "G_with_magnon_eV_atom": -8.62869,
+          "dG_vs_BCC_FM_constrained_meV": 37.33,
+          "V_eq_A3_atom": 11.96,
+          "M_eq_muB": 2.094
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.86735,
+          "G_with_magnon_eV_atom": -8.86735,
+          "dG_vs_BCC_FM_constrained_meV": -4.94,
+          "V_eq_A3_atom": 12.16,
+          "M_eq_muB": 2.156
+        },
+        "1800": {
+          "G_constrained_eV_atom": -9.124,
+          "G_with_magnon_eV_atom": -9.124,
+          "dG_vs_BCC_FM_constrained_meV": -47.76,
+          "V_eq_A3_atom": 12.403,
+          "M_eq_muB": 2.235
+        }
+      }
+    },
+    "FCC-FM": {
+      "mean_se_meV_atom": 1.485,
+      "elapsed_seconds": 258.74,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -8.06864,
+          "G_with_magnon_eV_atom": -8.06864,
+          "dG_vs_BCC_FM_constrained_meV": 139.62,
+          "V_eq_A3_atom": 10.382,
+          "M_eq_muB": 0.816
+        },
+        "300": {
+          "G_constrained_eV_atom": -8.09747,
+          "G_with_magnon_eV_atom": -8.09737,
+          "dG_vs_BCC_FM_constrained_meV": 136.42,
+          "V_eq_A3_atom": 10.421,
+          "M_eq_muB": 0.85
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.22673,
+          "G_with_magnon_eV_atom": -8.2285,
+          "dG_vs_BCC_FM_constrained_meV": 115.34,
+          "V_eq_A3_atom": 12.506,
+          "M_eq_muB": 2.623
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.39853,
+          "G_with_magnon_eV_atom": -8.40761,
+          "dG_vs_BCC_FM_constrained_meV": 92.34,
+          "V_eq_A3_atom": 12.699,
+          "M_eq_muB": 2.623
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.59506,
+          "G_with_magnon_eV_atom": -8.62547,
+          "dG_vs_BCC_FM_constrained_meV": 70.96,
+          "V_eq_A3_atom": 12.758,
+          "M_eq_muB": 2.586
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.80893,
+          "G_with_magnon_eV_atom": -8.8703,
+          "dG_vs_BCC_FM_constrained_meV": 53.48,
+          "V_eq_A3_atom": 13.034,
+          "M_eq_muB": 2.613
+        },
+        "1800": {
+          "G_constrained_eV_atom": -9.04555,
+          "G_with_magnon_eV_atom": -9.1327,
+          "dG_vs_BCC_FM_constrained_meV": 30.69,
+          "V_eq_A3_atom": 13.244,
+          "M_eq_muB": 2.622
+        }
+      }
+    },
+    "FCC-AFM": {
+      "mean_se_meV_atom": 1.394,
+      "elapsed_seconds": 181.21,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -8.10021,
+          "G_with_magnon_eV_atom": -8.10019,
+          "dG_vs_BCC_FM_constrained_meV": 108.05,
+          "V_eq_A3_atom": 11.059,
+          "M_eq_muB": 1.789
+        },
+        "300": {
+          "G_constrained_eV_atom": -8.1307,
+          "G_with_magnon_eV_atom": -8.13078,
+          "dG_vs_BCC_FM_constrained_meV": 103.19,
+          "V_eq_A3_atom": 11.115,
+          "M_eq_muB": 1.833
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.25203,
+          "G_with_magnon_eV_atom": -8.26409,
+          "dG_vs_BCC_FM_constrained_meV": 90.04,
+          "V_eq_A3_atom": 11.314,
+          "M_eq_muB": 1.947
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.41199,
+          "G_with_magnon_eV_atom": -8.44986,
+          "dG_vs_BCC_FM_constrained_meV": 78.88,
+          "V_eq_A3_atom": 11.505,
+          "M_eq_muB": 2.051
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.5998,
+          "G_with_magnon_eV_atom": -8.6658,
+          "dG_vs_BCC_FM_constrained_meV": 66.22,
+          "V_eq_A3_atom": 11.703,
+          "M_eq_muB": 2.134
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.80405,
+          "G_with_magnon_eV_atom": -8.89918,
+          "dG_vs_BCC_FM_constrained_meV": 58.37,
+          "V_eq_A3_atom": 11.837,
+          "M_eq_muB": 2.149
+        },
+        "1800": {
+          "G_constrained_eV_atom": -9.02769,
+          "G_with_magnon_eV_atom": -9.15254,
+          "dG_vs_BCC_FM_constrained_meV": 48.55,
+          "V_eq_A3_atom": 12.005,
+          "M_eq_muB": 2.217
+        }
+      }
+    },
+    "FCC-NM": {
+      "mean_se_meV_atom": 1.033,
+      "elapsed_seconds": 58.6,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -8.00686,
+          "G_with_magnon_eV_atom": -8.00686,
+          "dG_vs_BCC_FM_constrained_meV": 201.4,
+          "V_eq_A3_atom": 10.288,
+          "M_eq_muB": 0.0
+        },
+        "300": {
+          "G_constrained_eV_atom": -8.03493,
+          "G_with_magnon_eV_atom": -8.03493,
+          "dG_vs_BCC_FM_constrained_meV": 198.96,
+          "V_eq_A3_atom": 10.328,
+          "M_eq_muB": 0.0
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.1507,
+          "G_with_magnon_eV_atom": -8.1507,
+          "dG_vs_BCC_FM_constrained_meV": 191.37,
+          "V_eq_A3_atom": 10.456,
+          "M_eq_muB": 0.0
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.30448,
+          "G_with_magnon_eV_atom": -8.30448,
+          "dG_vs_BCC_FM_constrained_meV": 186.4,
+          "V_eq_A3_atom": 10.602,
+          "M_eq_muB": 0.0
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.48367,
+          "G_with_magnon_eV_atom": -8.48367,
+          "dG_vs_BCC_FM_constrained_meV": 182.35,
+          "V_eq_A3_atom": 10.784,
+          "M_eq_muB": 0.0
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.68384,
+          "G_with_magnon_eV_atom": -8.68384,
+          "dG_vs_BCC_FM_constrained_meV": 178.57,
+          "V_eq_A3_atom": 10.912,
+          "M_eq_muB": 0.0
+        },
+        "1800": {
+          "G_constrained_eV_atom": -8.90366,
+          "G_with_magnon_eV_atom": -8.90366,
+          "dG_vs_BCC_FM_constrained_meV": 172.58,
+          "V_eq_A3_atom": 11.147,
+          "M_eq_muB": 0.0
+        }
+      }
+    },
+    "FCC-PM": {
+      "mean_se_meV_atom": 1.219,
+      "elapsed_seconds": 281.95,
+      "at_T_K": {
+        "100": {
+          "G_constrained_eV_atom": -8.08939,
+          "G_with_magnon_eV_atom": -8.08939,
+          "dG_vs_BCC_FM_constrained_meV": 118.86,
+          "V_eq_A3_atom": 10.504,
+          "M_eq_muB": 1.131
+        },
+        "300": {
+          "G_constrained_eV_atom": -8.13681,
+          "G_with_magnon_eV_atom": -8.13681,
+          "dG_vs_BCC_FM_constrained_meV": 97.08,
+          "V_eq_A3_atom": 10.685,
+          "M_eq_muB": 1.238
+        },
+        "600": {
+          "G_constrained_eV_atom": -8.2811,
+          "G_with_magnon_eV_atom": -8.2811,
+          "dG_vs_BCC_FM_constrained_meV": 60.97,
+          "V_eq_A3_atom": 10.974,
+          "M_eq_muB": 1.476
+        },
+        "900": {
+          "G_constrained_eV_atom": -8.46779,
+          "G_with_magnon_eV_atom": -8.46779,
+          "dG_vs_BCC_FM_constrained_meV": 23.08,
+          "V_eq_A3_atom": 11.215,
+          "M_eq_muB": 1.652
+        },
+        "1200": {
+          "G_constrained_eV_atom": -8.67994,
+          "G_with_magnon_eV_atom": -8.67994,
+          "dG_vs_BCC_FM_constrained_meV": -13.92,
+          "V_eq_A3_atom": 11.458,
+          "M_eq_muB": 1.795
+        },
+        "1500": {
+          "G_constrained_eV_atom": -8.91666,
+          "G_with_magnon_eV_atom": -8.91666,
+          "dG_vs_BCC_FM_constrained_meV": -54.24,
+          "V_eq_A3_atom": 11.905,
+          "M_eq_muB": 2.022
+        },
+        "1800": {
+          "G_constrained_eV_atom": -9.1747,
+          "G_with_magnon_eV_atom": -9.1747,
+          "dG_vs_BCC_FM_constrained_meV": -98.46,
+          "V_eq_A3_atom": 12.2,
+          "M_eq_muB": 2.172
+        }
+      }
+    }
+  }
+}

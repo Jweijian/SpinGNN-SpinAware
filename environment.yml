@@ -1,0 +1,30 @@
+name: SpinGNN_V1
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip>=24.0
+  - setuptools>=68.0
+  - wheel
+  - numpy>=1.26,<2.0
+  - scipy>=1.11
+  - sympy>=1.12
+  - pandas>=2.0
+  - matplotlib>=3.8
+  - pyyaml>=6.0
+  - tqdm>=4.65
+  - numba>=0.59
+  - spglib>=2.4
+  - pip:
+      - ase>=3.23
+      - seekpath>=2.1
+      - phonopy>=2.20
+      - symfc>=1.4
+      - hiPhive>=1.4
+      - opt_einsum>=3.3
+      - opt-einsum-fx>=0.1.4
+      - torch-ema>=0.3
+      - torch-runstats>=0.2.0
+      - pytest>=7.4
+      - ipykernel>=6.25
+      - jupyter_client>=8.0

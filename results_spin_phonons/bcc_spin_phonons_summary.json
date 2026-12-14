@@ -1,0 +1,82 @@
+{
+  "equilibrium_V0_A3": 11.327972890878868,
+  "equilibrium_a0_A": 2.829615324847238,
+  "equilibrium_M0_muB": 2.235380649272143,
+  "supercell_main": [
+    4,
+    4,
+    4
+  ],
+  "max_softening_clamped_minus_adiabatic_4x4x4_THz": 1.2812164735412432,
+  "max_diff_adiabatic_vs_schur_4x4x4_THz": 0.0009273745009340528,
+  "freq_ranges_THz": {
+    "FM_adiabatic_M0": [
+      -7.793251641064338e-08,
+      9.554025865422258
+    ],
+    "FM_schur_M0": [
+      -6.970496174072661e-08,
+      9.554526454269777
+    ],
+    "FM_clamped_M0": [
+      -0.45621934379927664,
+      9.554517554414407
+    ],
+    "FM_clamped_1.8": [
+      -0.16021617921190762,
+      8.560870025154077
+    ],
+    "FM_clamped_1.4": [
+      -5.1694583180463774e-08,
+      8.075441818410527
+    ],
+    "FM_clamped_1.0": [
+      -1.2481657103423491,
+      7.945677894157415
+    ],
+    "NM_M0.0_at_V0": [
+      -8.114615867402415,
+      5.941297249474456
+    ],
+    "PM_DLM_fixed_M": [
+      -1.0340842355055377e-07,
+      8.870194323390763
+    ],
+    "PM_DLM_relaxed_M": [
+      -0.9039061813510342,
+      8.534685325509908
+    ],
+    "AFM_B2_adiabatic_at_V0": [
+      -4.649632984405792,
+      7.472398599911193
+    ],
+    "Compressed_V10.2_FM_adiabatic": [
+      -8.537079440250185e-08,
+      11.776878795222553
+    ],
+    "Compressed_V9.4_FM_adiabatic": [
+      5.399323119397186e-08,
+      13.280814229569945
+    ],
+    "Compressed_V9.2_NM_collapsed": [
+      -2.207817408219715,
+      10.994916611428572
+    ],
+    "Compressed_V9.0_NM_collapsed": [
+      -9.857770225843327e-08,
+      11.548591742402607
+    ]
+  },
+  "pm_dlm_relaxed_diagnostics": {
+    "n_spin_samples": 16,
+    "dlm_relax_m": true,
+    "mean_local_moment_muB": 2.0325913751018265,
+    "std_local_moment_muB": 0.058647479964353565,
+    "rms_undisplaced_exchange_force_removed_eV_A": 0.08763036207184245
+  },
+  "afm_unitcell_relaxed_M_muB": [
+    1.629700868834837,
+    1.6293643762745627
+  ],
+  "elapsed_seconds": 255.3
+}

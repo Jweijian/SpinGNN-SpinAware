@@ -1,0 +1,23 @@
+{
+  "data_sha256": {
+    "trainval_mag.extxyz": "15e6b3fcf8bb3f586cfb68cf5a37e43faad4f0e138cddeca2f545346564a21e0",
+    "test_mag.extxyz": "52266ff5243eb0e49ef515119166c1b15605ef506a5b145968f6b4775d1fb579",
+    "smoke.extxyz": "a060f757032c462efc0336ee144432e388ad8de1a130da8892e807305b390859",
+    "frame_manifest.json": "bb2d543afa66aff0a8080d3a25cc4ee1f51d1e5af054f0c33188f2280c9f7463"
+  },
+  "splits": [
+    7114,
+    889,
+    889
+  ],
+  "smoke_indices": [
+    0,
+    1,
+    2787,
+    3069,
+    7050,
+    7114,
+    7115
+  ],
+  "source_patch": "audit/source.patch"
+}

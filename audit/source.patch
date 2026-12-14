@@ -1,0 +1,177 @@
+--- a/src/core/nequip/nn/embedding/_one_hot.py
++++ b/src/core/nequip/nn/embedding/_one_hot.py
+@@ -66,11 +66,13 @@
+         num_types: int,
+         set_features: bool = True,
+         irreps_in=None,
++        spin_length_as_node: bool = False,
+     ):
+         super().__init__()
+         self.num_types = num_types
+         self.set_features = set_features
+-        # Output irreps are num_types even (invariant) scalars
++        self.spin_length_as_node = spin_length_as_node
++        # Output irreps are num_types even scalars plus one spin scalar.
+         irreps_out = {
+             AtomicDataDict.NODE_ATTRS_KEY: Irreps([(self.num_types + 1, (0, 1))])
+         }
+@@ -78,7 +80,14 @@
+             irreps_out[AtomicDataDict.NODE_FEATURES_KEY] = irreps_out[
+                 AtomicDataDict.NODE_ATTRS_KEY
+             ]
+-        self._init_irreps(irreps_in=irreps_in, irreps_out=irreps_out, include_spin=True)
++        magnitude_irreps = {AtomicDataDict.SPIN_LENGTH_KEY: "0e"} if spin_length_as_node else {}
++        self._init_irreps(
++            irreps_in=irreps_in,
++            my_irreps_in=magnitude_irreps,
++            required_irreps_in=tuple(magnitude_irreps),
++            irreps_out=irreps_out,
++            include_spin=True,
++        )
+         self.irreps_out[AtomicDataDict.SPIN_NONLEAF_KEY] = Irreps("1eo")
+ 
+     def forward(self, data: AtomicDataDict.Type) -> AtomicDataDict.Type:
+@@ -89,12 +98,17 @@
+ 
+         # data[AtomicDataDict.SPIN_NONLEAF_KEY] = torch.nn.functional.normalize(data[AtomicDataDict.SPIN_KEY], dim=-1)
+         data[AtomicDataDict.SPIN_NONLEAF_KEY] = data[AtomicDataDict.SPIN_KEY]
+-        spin = torch.nn.functional.normalize(
+-            data[AtomicDataDict.SPIN_NONLEAF_KEY], dim=-1
+-        )
+-
+-        spin_norm = torch.sum(spin * spin, dim=-1).unsqueeze(-1)
+-        one_hot = torch.cat([one_hot, spin_norm], dim=-1)
++        if self.spin_length_as_node:
++            if AtomicDataDict.SPIN_LENGTH_KEY not in data:
++                raise ValueError("Expected per-atom spin_length in muB")
++            magnitude = data[AtomicDataDict.SPIN_LENGTH_KEY]
++            if magnitude.ndim != 2 or magnitude.size(0) != type_numbers.size(0) or magnitude.size(1) != 1:
++                raise ValueError("spin_length must have shape (num_atoms, 1)")
++            spin_scalar = magnitude.to(dtype=one_hot.dtype)
++        else:
++            spin = torch.nn.functional.normalize(data[AtomicDataDict.SPIN_KEY], dim=-1)
++            spin_scalar = torch.sum(spin * spin, dim=-1).unsqueeze(-1)
++        one_hot = torch.cat([one_hot, spin_scalar], dim=-1)
+         data[AtomicDataDict.NODE_ATTRS_KEY] = one_hot
+         if self.set_features:  # Possible bug here? Not influence though.
+             data[AtomicDataDict.NODE_FEATURES_KEY] = one_hot
+--- a/src/models/allegro/model/_allegro_nosoc.py
++++ b/src/models/allegro/model/_allegro_nosoc.py
+@@ -272,10 +272,15 @@
+             ),
+         )
+ 
++    irreps_in = {AtomicDataDict.SPIN_KEY: o3.Irreps("1eo")}
++    if config.get("spin_length_as_node", False):
++        if not lnosoc_layer or lpredict_spin_length:
++            raise ValueError("spin_length_as_node requires the NoSOC layer and a disabled length head")
++        irreps_in[AtomicDataDict.SPIN_LENGTH_KEY] = o3.Irreps("0e")
+     model = SequentialGraphNetwork.from_parameters(
+         shared_params=config,
+         layers=layers,
+-        irreps_in={AtomicDataDict.SPIN_KEY: o3.Irreps("1eo")},
++        irreps_in=irreps_in,
+     )
+ 
+     return model
+--- a/src/core/nequip/scripts/deploy.py
++++ b/src/core/nequip/scripts/deploy.py
+@@ -564,11 +564,13 @@
+             device="cpu",
+         )
+         _enable_equal_cutoff_dense_edge_prune(
+-            model, config, strict_lammps_prefilter=True
++            model, config, strict_lammps_prefilter=not config.get("spin_length_as_node", False)
+         )
+ 
+         required_inputs = sorted(set(model.irreps_in) | {"atom_types"})
+         provided_outputs = sorted(model.irreps_out)
++        if config.get("spin_length_as_node", False):
++            provided_outputs.remove("spin_length")  # read-only input passed through the graph
+         # Scripting hides native construction attributes such as interaction
+         # depth, so capture the deployment contract from the original model.
+         metadata = assemble_deploy_metadata(
+--- a/src/core/nequip/utils/pt2_deploy.py
++++ b/src/core/nequip/utils/pt2_deploy.py
+@@ -176,6 +176,8 @@
+ ) -> pathlib.Path:
+     """Package an already constructed deploy model with the standard PT2 ABI."""
+ 
++    if config.get("spin_length_as_node", False):
++        raise ValueError("The PT2 input signature does not supply spin_length. Use TorchScript with ASE.")
+     output = pathlib.Path(out_path)
+     deploy._enable_equal_cutoff_dense_edge_prune(
+         model, config, strict_lammps_prefilter=True
+--- a/src/core/nequip/ase/nequip_calculator.py
++++ b/src/core/nequip/ase/nequip_calculator.py
+@@ -1,6 +1,7 @@
+ from typing import Union, Optional, Callable, Dict
+ import math
+ import warnings
++import numpy as np
+ import torch
+ 
+ import ase.data
+@@ -55,6 +56,7 @@
+         spin_units_to_ub: float = 1.0,
+         transform: Callable = lambda x: x,
+         charge_units_to_e: float = 1.0,
++        spin_length_as_node: bool = False,
+         **kwargs,
+     ):
+         Calculator.__init__(self, **kwargs)
+@@ -79,6 +81,8 @@
+                 raise ValueError(f"{name} must be a positive finite number")
+             setattr(self, name, factor)
+         self.transform = transform
++        self.spin_length_as_node = spin_length_as_node
++        self._last_spin_length = None
+ 
+     @classmethod
+     def from_deployed_model(
+@@ -121,9 +125,22 @@
+         # build nequip calculator
+         if "transform" in kwargs:
+             raise TypeError("`transform` not allowed here")
++        length_key = AtomicDataDict.SPIN_LENGTH_KEY
++        required_inputs = metadata[nequip.scripts.deploy.REQUIRED_INPUTS_KEY].split()
++        if "spin_length_as_node" in kwargs:
++            raise TypeError("spin_length_as_node is determined by the deployed model")
+         return cls(
+-            model=model, r_max=r_max, device=device, transform=transform, **kwargs
+-        )
++            model=model, r_max=r_max, device=device, transform=transform,
++            spin_length_as_node=length_key in required_inputs, **kwargs,
++        )
++
++    def check_state(self, atoms, tol=1e-15):
++        changes = super().check_state(atoms, tol=tol)
++        if self.spin_length_as_node and not np.array_equal(
++            atoms.arrays.get(AtomicDataDict.SPIN_LENGTH_KEY), self._last_spin_length
++        ):
++            changes.append(AtomicDataDict.SPIN_LENGTH_KEY)
++        return changes
+ 
+     def _prepare_model_data(self, atoms):
+         """Convert ASE inputs without changing the caller's NumPy buffers.
+@@ -133,6 +150,11 @@
+         dimensionless. AtomicData already separated spin direction and length:
+         rescaling the direction would violate its unit-vector contract.
+         """
++        if self.spin_length_as_node:
++            if not atoms.has("initial_magmoms"):
++                raise ValueError("spin_length node model requires initial_magmoms for directions")
++            if not atoms.has(AtomicDataDict.SPIN_LENGTH_KEY):
++                raise ValueError("spin_length node model requires explicit per-atom spin_length in muB")
+         data = AtomicData.from_ase(
+             atoms=atoms, r_max=self.r_max * self.length_units_to_A
+         )
+@@ -161,6 +183,8 @@
+ 
+         # predict + extract data
+         out = self.model(data)
++        if self.spin_length_as_node:
++            self._last_spin_length = atoms.arrays[AtomicDataDict.SPIN_LENGTH_KEY].copy()
+         self.results = {}
+         # only store results the model actually computed to avoid KeyErrors
+         if AtomicDataDict.TOTAL_ENERGY_KEY in out:
