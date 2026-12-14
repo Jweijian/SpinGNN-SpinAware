@@ -31,6 +31,10 @@ All custom spin-equivariant packages (`T-e3nn 0.5.0+spin`, `nequip 0.5.6+spin`, 
 ### Recommended 3-Step Installation (Conda + PyTorch GPU/CPU)
 
 ```bash
+# 0. Clone the repository
+git clone https://github.com/Jweijian/SpinGNN-SpinAware.git
+cd SpinGNN-SpinAware
+
 # 1. Create and activate a clean Python 3.10 environment
 conda create -n SpinGNN_V1 python=3.10 -y
 conda activate SpinGNN_V1
